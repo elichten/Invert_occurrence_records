@@ -46,7 +46,7 @@ library(ritis)
 library(rgnparser)
 library(spocc)
 library(tidyverse)
-library(rnaturalearthhires) ## Ensure that this is loaded BEFORE BeeBDC
+library(rnaturalearthhires)
 library(BeeBDC)
 library(ComplexHeatmap)
 library(magrittr)
