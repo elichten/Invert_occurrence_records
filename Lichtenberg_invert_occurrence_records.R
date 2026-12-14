@@ -441,7 +441,7 @@ db_standardized <-
 ## Taxonomy ----
 
 #*****************
-# To re-start in the middle of the flagging and harmonization process, read in the most recent intermediate file you outputted, replacing "03_space_inter_database.csv" with that file's name.
+# To re-start in the middle of the flagging and harmonization process, read in the most recent intermediate file you outputted, replacing "02_taxonomy_database.csv" with that file's name.
 if (!exists("check_taxa")) {
   check_taxa <- readr::read_csv(file.path(OutPath_Intermediate,
                                           "02_taxonomy_database.csv"))
@@ -1624,11 +1624,13 @@ cleanData <- cleanData %>%
   rbind(cleaned_iNatOnly)
 
 
-## Optional filter 3: Filter by area of interest ----
+## Optional filter 3: Filter by area of interest----
 
 ## Create object of area of interest boundary. Modify to your region of interest. Pick *ONE* of these options to run based on what your geographic range of interest is
 ## Boundaries should be for use with 4326 CRS — boundaries crossing the antimeridian will produce unexpected results
 ##**You need to create the 'boundary' object if you want to run the 'getNatureServe_values' function later in this script**
+
+### Define boundary for filtering (pick one)----
 
 # Filter by COUNTRY
 boundary <- rnaturalearth::ne_countries() %>%
@@ -1651,28 +1653,27 @@ boundary <- tigris::counties(state = 'Texas') %>%
   st_transform(boundary, crs = 4326) %>%
   dplyr::select(geometry)
 
-# OR: read in your own local shapefile
+# Filter by your own local shapefile
 boundary <- read_sf(file.path(UserDataPath, "your_shapefile_name")) %>%
   # change the below column name and value to select your desired shape rows (e.g. STATE_NAME == 'Texas')
   filter(your_id_column_name == 'your_desired_value') %>%
   st_transform(boundary, crs = 4326) %>%
   dplyr::select(geometry)
 
-# Filter by YOUR OWN UNIQUE GEOGRAPHIC REGION
-  # EITHER: provides coordinates of the corners of your region (if a normal polygon)
-coords <- matrix(c(-107.24, 25.6,
+# Filter by a custom boundary using the coordinates of the corners of your region in clockwise order (if a normal polygon)
+boundary <- matrix(c(-107.24, 25.6,
                    -107.24, 36.88,
                    -92.52, 36.88,
                    -92.52, 25.6,
                    -107.24, 25.6), 
-                 ncol = 2, byrow = TRUE)
+                 ncol = 2, byrow = TRUE) %>%
+            list() %>%
+            st_polygon() %>%
+            st_sfc(crs = 4326) %>%
+            st_sf()
 
-# Transform those coordinates into a spatial object (sf) and set the coordinate system (crs = 4326)
-polygon <- st_sfc(st_polygon(list(coords)))
-boundary <- st_sf(geometry = polygon) 
-st_crs(boundary) <- 4326
 
-###
+### 
 # Perform the spatial filter! Filters to only include observations within your specified boundary. Make sure you have created a boundary object using *ONE* of the above options. This will return all records that fall within or on your specified spatial boundary.
 cleanData <- cleanData %>%
   st_as_sf(coords = c("decimalLongitude", "decimalLatitude"), crs = 4326) %>%
