@@ -1687,7 +1687,7 @@ cleanData <- cleanData %>%
   st_drop_geometry() 
 
 ## Optional filter 4: filter using dplyr instead of spatial intersections ----
-cleanData <- iNatFilter %>%
+cleanData <- cleanData %>%
   #filter(country == '')
   filter(stateProvince == 'Texas')
   #filter(county == '')
