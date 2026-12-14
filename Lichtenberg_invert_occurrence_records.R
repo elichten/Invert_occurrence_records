@@ -1,4 +1,5 @@
 # Authors: Elinor M. Lichtenberg, Avery Pearson, Mitchell Webb, Robert Whyle, Shannon Collins
+# NOTE: We recommend reading through each step before execution, as many steps provide options and customization. 
 
 #************************************
 #************************************
@@ -22,7 +23,7 @@ BiocManager::install("ComplexHeatmap")
 if (!require("remotes", quietly = TRUE)) install.packages("remotes", repos = "http://cran.us.r-project.org")
 
 # Download and load rnaturalearthhires
-# NOTE: The order of installation matters here. Make sure this is done BEFORE installing BeeBDC. If the below code isn't working, then reference the github page (https://github.com/ropensci/rnaturalearthhires) for download instructions
+# NOTE: If the below code isn't working, reference the github page (https://github.com/ropensci/rnaturalearthhires) for download instructions
 remotes::install_github("ropensci/rnaturalearthhires")
 install.packages("rnaturalearthhires", repos = "https://ropensci.r-universe.dev",type = "source") 
 
@@ -1497,7 +1498,7 @@ check_time <- BeeBDC::dupeSummary(
                                  c("id", "scientificName")),
   # The order in which you want to KEEP duplicated based on data source
   sourceOrder = unique(check_time$dataSource),
-  # Paige ordering is done using the database_id prefix, not the dataSource prefix.
+  # Page ordering is done using the database_id prefix, not the dataSource prefix.
   prefixOrder = c("BMin",
                   "INHS",
                   "CAES",
