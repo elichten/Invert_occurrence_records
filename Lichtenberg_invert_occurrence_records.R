@@ -343,8 +343,7 @@ occDatasets <- add_occ_records(
 
 
 #****************
-## Import local geographically-relevant datasets (BeeBDC examples)----
-
+## Import custom datasets----
 
 # These key columns are required for occurrence data: 
 
@@ -371,99 +370,11 @@ occDatasets <- add_occ_records(
       # month
       # day
 
-#******
-### Import a custom dataset
 # Provide a filename and a name for your dataset and make sure your dataset includes all the necessary columns (listed above)
 occDatasets <- add_occ_records(filepath = file.path(UserDataPath,
                                                     "your_file_name.csv"),
                                datasetName = "my_dataset", # Tables added with the same datasetName will be merged
                                mainList = occDatasets)
-
-#******
-
-### Import Bee data provided in BeeBDC package that are relevant to Texas (if desired)
-# NOTE: These will display non-breaking warnings about column names
-
-# Create an empty occDatasets list to collect imported datasets (if needed)
-if (!exists("occDatasets")) {
-  occDatasets <- list()
-}
-
-# Ballare et al., 2019 (Bal)
-occDatasets$Bal_std <- readr::read_csv(file.path(UserDataPath,
-                                                 "jbd_Bal_data.csv"),
-                                       col_types = BeeBDC::ColTypeR()) %>%
-                       mutate(city = word(locality, 1, sep = ","),
-                              county = word(locality, 2, sep = ","),
-                              state = word(locality, 3, sep = ","),
-                              country = "USA", # Assuming all localities are in the USA
-                              countryCode = "US", # Assuming country code for the USA is "US"
-                              basisOfRecord = "HUMAN_OBSERVATION")
-
-# Bob Minckley data (BMin)
-occDatasets$BMin_std <- readr::read_csv(file.path(UserDataPath,
-                                                  "jbd_BMin_data.csv"),
-                                        col_types = BeeBDC::ColTypeR())
-
-# Ecdysis data (ECD)
-occDatasets$Ecd_std <- readr::read_csv(file.path(UserDataPath,
-                                                 "jbd_Ecd_data.csv"),
-                                       col_types = BeeBDC::ColTypeR())
-
-# Florida State Collection of Arthropods (FSCA)
-occDatasets$FSCA_std <- readr::read_csv(file.path(UserDataPath,
-                                                  "jbd_FSCA_data.csv"),
-                                        col_types = BeeBDC::ColTypeR())
-
-# US Geological Survey data (Geol)
-occDatasets$GeoL_std <- readr::read_csv(file.path(UserDataPath,
-                                                  "jbd_GeoL_data.csv"),
-                                        col_types = BeeBDC::ColTypeR())
-
-# Illinois Natural History Survey data (INHS)
-occDatasets$INHS_std <- readr::read_csv(file.path(UserDataPath,
-                                                  "jbd_INHS_data.csv"),
-                                        col_types = BeeBDC::ColTypeR())
-
-# K.A. Parys 2019 (KP)
-occDatasets$KP_std <- readr::read_csv(file.path(UserDataPath,
-                                                "jbd_KP_data.csv"),
-                                      col_types = BeeBDC::ColTypeR())
-
-# Shannon Collins data set (SMC)
-occDatasets$SMC_std <- readr::read_csv(file.path(UserDataPath,
-                                                 "jbd_SMC_Data.csv"),
-                                       col_types = BeeBDC::ColTypeR()) %>%
-                       mutate(eventDate = as.character(eventDate))
-
-# Paige Chesshire's data (PaigeNAm)
-occDatasets$PaigeNAm <- readr::read_csv(file.path(UserDataPath,
-                                                  "Paige_data", 
-                                                  "NorAmer_highQual_only_ALLfamilies.csv"), 
-                                        col_types = BeeBDC::ColTypeR()) %>%
-                        # Change the column name from Source to dataSource to match the rest of the data.
-                        dplyr::rename(dataSource = Source) %>%
-                        # add a NEW database_id column
-                        dplyr::mutate(
-                          database_id = paste0("Paige_data_", 1:nrow(.)),
-                          .before = scientificName)
-
-# Other datasets from Dorey 2023 can be loaded in here, if needed
-## (MABC)
-# occDatasets$MABC_std <- readr::read_csv(file.path(UserDataPath,
-#                                                  "jbd_MABC_data.csv"),
-#                                         col_types = BeeBDC::ColTypeR())
-
-## EcoS
-# occDatasets$EcoS_std <- readr::read_csv(file.path(UserDataPath,
-#                                                  "jbd_EcoS_data.csv"),
-#                                         col_types = BeeBDC::ColTypeR())
-
-
-## Lichtenberg data
-# occDatasets$Lic_std <- readr::read_csv(file.path(UserDataPath,
-#                                                  "jbd_Lic_Data.csv"))%>%
-#                        mutate(eventDate = as.character(eventDate))
 
 
 #****************
@@ -482,7 +393,20 @@ readr::write_excel_csv(db_standardized, file.path(OutPath_Intermediate,
 
 
 #****************
+## Additional Datasets (BeeBDC)----
+# If working with bee data, it may be useful to import BeeBDC datasets as well.
+# These datasets, as well as their import and merging methods, can be found at the link below.
+
+# https://jbdorey.github.io/BeeBDC/articles/BeeBDC_data_preparation.html
+
+# Save the resulting merged dataset, if needed
+readr::write_excel_csv(db_standardized, file.path(OutPath_Intermediate, 
+                                                  "00_prefilter_database.csv"))
+
+
+#****************
 # If db_standardized has been previously created and saved, read in here:
+# Column name warnings can be safely ignored
 if(!exists("db_standardized")){
   db_standardized <- readr::read_csv(file.path(OutPath_Intermediate, 
                                                "00_prefilter_database.csv"), 
@@ -722,6 +646,7 @@ flagFile <- BeeBDC::flagRecorder(data = check_pf,
 
 #****************
 # Read in latest database, if needed
+# Column name warnings can be safely ignored
 if (!exists("check_pf")) {
   check_pf <- readr::read_csv(file.path(OutPath_Intermediate,
                                         "01_prefilter_output.csv"), 
@@ -780,6 +705,7 @@ readr::write_excel_csv(check_pf, file.path(OutPath_Intermediate,
 rm(check_pf_noNa, countryOutput)
 
 # Read in previously saved dataset if necessary
+# Column name warnings can be safely ignored
 if (!exists("check_pf")) {
   check_pf <- readr::read_csv(file.path(OutPath_Intermediate, 
                                         "01_prefilter_database.csv"), 
@@ -789,7 +715,8 @@ if (!exists("check_pf")) {
 ### Standardize country names and add ISO2 codes, if needed----
 
 # Adds two columns: "country_suggested" and "countryCode", removes these columns prior to running in an instance when the dataset contains these columns from previous runs. 
-# Standardise country names and add ISO2 codes if needed
+# This function uses the "country" column to generate standardized country codes. Make sure to run the country name harmonization steps above to harmonize and generate country names from coordinates.
+# Standardize country names and add ISO2 codes if needed
 check_pf <- bdc::bdc_country_standardized(
   # Remove the countryCode and country_suggested columns if they were already
   # created in a previous run
@@ -842,6 +769,7 @@ readr::write_excel_csv(check_pf, file.path(OutPath_Intermediate,
 rm(check_pf_noNa, stateProvinceOutput)
 
 # Read in previously saved dataset if necessary
+# Column name warnings can be safely ignored
 if (!exists("check_pf")) {
   check_pf <- readr::read_csv(file.path(OutPath_Intermediate, 
                                         "01_prefilter_database.csv"), 
@@ -900,6 +828,7 @@ readr::write_excel_csv(check_pf, file.path(OutPath_Intermediate,
 rm(check_pf_noNa, imputed_county, us_only, valid_counties, counties_list, county_info)
 
 # Read in previously saved dataset if necessary
+# Column name warnings can be safely ignored
 if (!exists("check_pf")) {
   check_pf <- readr::read_csv(file.path(OutPath_Intermediate, 
                                         "01_prefilter_database.csv"), 
@@ -944,6 +873,7 @@ readr::write_excel_csv(check_pf, file.path(OutPath_Intermediate,
                                            "01_prefilter_database.csv"))
 
 # Read in the data again if needed
+# Column name warnings can be safely ignored
 if (!exists("check_pf")) {
   check_pf <- readr::read_csv(file.path(OutPath_Intermediate, 
                                         "01_prefilter_database.csv"), 
@@ -960,7 +890,7 @@ check_pf <- BeeBDC::jbd_coordCountryInconsistent(data = check_pf,
                                                  lon = "decimalLongitude",
                                                  lat = "decimalLatitude", 
                                                  scale = 50, 
-                                                 pointBuffer = 0.01) # Note: Non-breaking database_id warning caused by issues with code
+                                                 pointBuffer = 0.01) # Note: This throws a non-breaking database_id warning from BeeBDC (safe to ignore)
 
 # Save dataset
 readr::write_excel_csv(check_pf, file.path(OutPath_Intermediate, 
@@ -997,6 +927,7 @@ readr::write_excel_csv(xyFromLocality,
 # 3. coordinateUncertaintyInMeters
 
 # Read back in file with georeferenced records
+# Column name warnings can be safely ignored
 added_xyFromLocality <- readr::read_csv(file.path(OutPath_Check,
                                                   "01_coordinates_from_locality.csv"),
                                         col_types = BeeBDC::ColTypeR())
@@ -1103,6 +1034,7 @@ check_space <- BeeBDC::coordUncerFlagR(data = check_space,
 ### Diagonal and Grid Issues----
 
 # Load most recent database, if necessary
+# Column name warnings can be safely ignored
 if (!exists("check_space")) {
   check_space <- readr::read_csv(file.path(OutPath_Intermediate,
                                            "03_space_inter_database.csv"), 
@@ -1256,14 +1188,14 @@ check_space %>%
     data = .,
     lon = "decimalLongitude",
     lat = "decimalLatitude",
-    col_to_map = ".summary",
+    col_to_map = ".summary", # Sub specific spatial flag here if desired. Use colnames(check_space) to see options
     size = 0.9
   )
 
 #****************
 ### Space Report----
 
-# Create the report using bdc
+# Create the report using bdc to store and view all spatial flags up until this point
 (report <- bdc::bdc_create_report(data = dplyr::tibble(check_space %>%
                                                          dplyr::select(!.uncer_terms)), 
                                   database_id = "database_id",
@@ -1326,6 +1258,7 @@ readr::write_excel_csv(check_space, file.path(OutPath_Intermediate,
 
 #****************
 # Read in last database as check_time
+# Column name warnings can be safely ignored
 if (!exists("check_space")) {
   check_time <- readr::read_csv(file.path(OutPath_Intermediate,
                                           "03_space_database.csv"),
@@ -1468,6 +1401,7 @@ BeeBDC::flagRecorder(data = check_time,
 
 # This step will flag (but not remove) duplicate records. These input columns can be adjusted as needed to de-duplicate to your preference. This function uses user-specified inputs and columns to identify duplicate occurrence records. Duplicates are identified iteratively and will be tallied up, duplicate pairs clustered, and sorted at the end of the function. The function is designed to work with Darwin Core data with a database_id column, but it is also modifiable to work with other columns. I would encourage you to see ‘?dupeSummary()’ for more details as this function is quite modifiable to user needs.
 # The records flagged as unwanted duplicates in this step can later be filtered in the Data Filtering section
+# Column name warnings can be safely ignored
 check_time <- BeeBDC::dupeSummary(
   data = check_time,
   path = OutPath_Report,
@@ -1601,24 +1535,13 @@ BeeBDC::dupePlotR(
 )
 
 #************************************
-
 #************************************
 
 
 # Data Filtering ----------------------------------------------------------
 
 
-## Identify the outliers and get a list of their database_ids. This would require the source outlier files provided with the BeeBDC paper. These files can further be modified to include more outliers.
-# check_time <- BeeBDC::manualOutlierFindeR(
-#   data = check_time,
-#   DataPath = DataPath,
-#   PaigeOutliersName = "removedBecauseDeterminedOutlier.csv",
-#   newOutliersName = "^All_outliers_ANB_14March.xlsx",
-#   ColombiaOutliers_all = "All_Colombian_OutlierIDs.csv",
-#   # A .csv with manual outlier records that are too close to otherwise TRUE records
-#   NearTRUE = "nearTRUE.csv",
-#   duplicates = duplicates)
-
+#****************
 # Save uncleaned dataset
 unclean_data <- BeeBDC::summaryFun(data = check_time, 
                               dontFilterThese = c(".gridSummary",
@@ -1637,7 +1560,8 @@ unclean_data <- BeeBDC::summaryFun(data = check_time,
 
 # There are several options for filtering here. You do not need to use all of them - select the ones that are most applicable for you!
 
-# read in unCleaned database (if necessary)
+# Read in unclean database (if necessary)
+# Column name warnings can be safely ignored
 if (!exists("unclean_data")) {
   unclean_data <- readr::read_csv(file.path(OutPath_Intermediate, 
                                        "05_unCleaned_database.csv"), 
